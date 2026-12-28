@@ -1,6 +1,25 @@
 (() => {
   const $ = selector => document.querySelector(selector);
   const root = document.documentElement;
+  const theme = $("#theme");
+  function setTheme(dark) {
+    root.dataset.theme = dark ? "dark" : "light";
+    theme.title = dark ? "切换到浅色模式" : "切换到深色模式";
+    theme.setAttribute("aria-label",theme.title);
+  }
+  setTheme(root.dataset.theme === "dark");
+  theme.onclick = () => {
+    setTheme(root.dataset.theme !== "dark");
+    try {localStorage.setItem("paper.theme",root.dataset.theme);} catch {}
+  };
+  window.addEventListener("storage", event => {
+    if (event.key === "paper.theme") setTheme(event.newValue === "dark");
+  });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) {
+      try {setTheme(localStorage.getItem("paper.theme") === "dark");} catch {}
+    }
+  });
   const mobile = matchMedia("(max-width:800px)");
   const shelf = $("#library");
   const search = $("#search");
