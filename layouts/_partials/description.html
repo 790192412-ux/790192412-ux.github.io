@@ -1,0 +1,5 @@
+{{- $desc := .Description -}}
+{{- with findRESubmatch "(?m)^> .*?说明[*]*[：:][ ]*([^\\r\\n]+(?:\\r?\\n> [^\\r\\n]+)*)" .RawContent 1 -}}
+  {{- $desc = index . 0 1 | replaceRE "\\r?\\n> " "" | plainify -}}
+{{- end -}}
+{{- return $desc -}}

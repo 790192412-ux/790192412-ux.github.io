@@ -1,21 +1,29 @@
 baseURL = "https://790192412-ux.github.io/"
-locale = 'zh-cn'
-title = '梦生的博客'
+locale = "zh-cn"
+title = "梦生的博客"
 
-### 主题选择
-theme = "book"
-
-### 参数设置
 [params]
-  BookTheme = "auto"
-  BookSearch = true
-  BookSection = "docs"
+  signature = "记录知识、游戏与思考"
+  # 按顺序填写 content/docs 下的文章路径（不含扩展名），首页最多三篇
+  homeArticles = [
+    "01.知识分享/03.信息技术的真正门槛：默认你会的东西",
+    "01.知识分享/02.道法术与学习焦虑",
+    "01.知识分享/01.个人成长体系总结"
+  ]
 
-### 标题语法
 [markup.tableOfContents]
-startLevel = 2
-endLevel = 5
+  startLevel = 2
+  endLevel = 5
 
-### 换行设置
 [markup.goldmark.renderer]
-hardWraps = true
+  hardWraps = true
+
+# 保留测试源文件，但不构建小游戏及其静态资源
+[[module.mounts]]
+  source = "content"
+  target = "content"
+  files = ["! docs/06.小游戏/**"]
+[[module.mounts]]
+  source = "static"
+  target = "static"
+  files = ["! games/**"]

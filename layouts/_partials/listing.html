@@ -1,0 +1,30 @@
+{{ $docs := site.GetPage "/docs" }}
+<div class="intro">
+  <div class="slogan">{{ site.Params.signature }}<span>。</span></div>
+  <div class="out"><a href="https://space.bilibili.com/373578099" target="_blank" rel="noopener">B 站 ↗</a><a href="https://github.com/790192412-ux" target="_blank" rel="noopener">GitHub ↗</a></div>
+</div>
+<div class="spread">
+<nav class="cats" aria-label="栏目"><small>栏目　/　SECTIONS</small>
+{{ range $docs.Sections.ByWeight }}
+  <a href="{{ .RelPermalink }}" {{ if .Eq $ }}aria-current="page"{{ end }}>{{ partial "label.html" . }}<small>{{ printf "%02d" (len .RegularPages) }}</small></a>
+{{ end }}
+</nav>
+<div class="entries">
+  <div class="heading">{{ if .IsHome }}<small>文章　/　WRITING</small>{{ else if .Parent.IsHome }}<small>全部文章　/　ARCHIVE</small>{{ else }}<small>{{ partial "label.html" . }}　/　{{ printf "%02d" (len .RegularPages) }}</small>{{ end }}
+  {{ if and (not .IsHome) .Parent.IsHome }}<a href="{{ site.Home.RelPermalink }}">← 返回首页</a>{{ else }}<a href="{{ $docs.RelPermalink }}">全部文章　→</a>{{ end }}</div>
+  {{ $pages := .RegularPages.ByWeight }}
+  {{ if .IsHome }}
+    {{ $pages = slice }}
+    {{ range site.Params.homeArticles }}{{ with site.GetPage (printf "/docs/%s.md" .) }}{{ $pages = $pages | append . }}{{ end }}{{ end }}
+    {{ if not $pages }}{{ $pages = $docs.RegularPagesRecursive.ByDate.Reverse }}{{ end }}
+    {{ $pages = first 3 $pages }}
+  {{ else if .Parent.IsHome }}
+    {{ $pages = slice }}{{ range $docs.Sections.ByWeight }}{{ range .RegularPages.ByWeight }}{{ $pages = $pages | append . }}{{ end }}{{ end }}
+  {{ end }}
+  {{ range $i,$page := $pages }}
+    <a href="{{ .RelPermalink }}" class="entry"><small>{{ printf "%02d" (add $i 1) }}</small><div><strong>{{ .Title }}</strong>
+      {{ if $.IsHome }}{{ with partial "description.html" . }}<p>{{ . }}</p>{{ end }}{{ end }}
+    </div><i>→</i></a>
+  {{ end }}
+</div>
+</div>
