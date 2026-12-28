@@ -1,0 +1,7 @@
+{{- $index := slice -}}
+{{- range site.Pages -}}
+  {{- if or .IsPage .IsSection -}}
+    {{- $index = $index | append (dict "title" .Title "url" .RelPermalink "body" .Plain "group" .Parent.Title) -}}
+  {{- end -}}
+{{- end -}}
+{{- $index | jsonify -}}

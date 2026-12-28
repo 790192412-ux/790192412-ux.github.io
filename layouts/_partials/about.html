@@ -1,0 +1,7 @@
+{{ partial "mast.html" (dict "title" .Title "en" "ABOUT") }}
+<div class="spread">
+  <div class="profile"><img src="{{ "paper/avatar.jpg" | relURL }}" width="84" height="84" alt=""><strong>梦生</strong><small>MENGSHENG</small></div>
+  <div class="biography">
+    {{ .Content }}
+  </div>
+</div>

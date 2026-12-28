@@ -1,0 +1,7 @@
+{{- $cover := .Params.cover -}}
+{{- if not $cover -}}
+  {{- $patterns := slice "orbit" "ridge" "wave" "seed" "plates" "dial" "spring" "sound" "wave2" "ridge2" "seed2" "spring2" "orbit2" "sound2" "plates2" "dial2" -}}
+  {{- $i := mod (hash.FNV32a .File.Path) (len $patterns) -}}
+  {{- $cover = printf "paper/covers/%s.svg" (index $patterns $i) -}}
+{{- end -}}
+{{- return ($cover | relURL) -}}

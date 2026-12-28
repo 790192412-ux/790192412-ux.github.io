@@ -1,0 +1,39 @@
+{{ partial "mast.html" (dict "title" .Title "en" "RESOURCES") }}
+{{ .Content }}
+<div class="spread">
+  <nav class="local" aria-label="资源分类"><small>分类　/　INDEX</small>
+    {{ range .RegularPages.ByWeight }}
+      {{ range findRESubmatch "(?m)^### +([^\\r\\n]+)" .RawContent }}
+        {{ $name := replaceRE "^[^一-龥a-zA-Z0-9]+" "" (index . 1) }}
+        <a href="#{{ $name }}">{{ $name }}</a>
+      {{ end }}
+    {{ end }}
+  </nav>
+  <div id="resources">
+    <input type="search" id="resource-filter" placeholder="筛选网站、用途或域名" aria-label="筛选资源">
+    <p id="no-links" hidden>未找到相关资源。</p>
+    {{ range .RegularPages.ByWeight }}
+      {{ $group := "" }}{{ $sub := "" }}
+      {{ range split .RawContent "\n" }}
+        {{ $line := strings.TrimSpace . }}
+        {{ if hasPrefix $line "### " }}
+          {{ if $group }}</div></section>{{ end }}
+          {{ $group = replaceRE "^[^一-龥a-zA-Z0-9]+" "" $line }}
+          {{ $sub = $group }}
+          <section class="link-group" id="{{ $group }}"><h2>{{ $group }}</h2><div class="links-grid">
+        {{ else if hasPrefix $line "##### " }}
+          {{ $sub = strings.TrimPrefix "##### " $line }}
+        {{ else if $group }}
+          {{ range findRESubmatch "\\[([^]]+)\\]\\((https?://[^ ]+)\\)" $line }}
+            {{ $url := index . 2 }}
+            <a href="{{ $url }}" target="_blank" rel="noopener">
+              <strong>{{ index . 1 }}</strong><span>{{ $sub }} · {{ (urls.Parse $url).Host }}</span>
+            </a>
+          {{ end }}
+        {{ end }}
+      {{ end }}
+      {{ if $group }}</div></section>{{ end }}
+      <a class="quiet-link" href="{{ .RelPermalink }}">查看原文和使用说明 →</a>
+    {{ end }}
+  </div>
+</div>

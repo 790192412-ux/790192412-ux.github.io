@@ -21,78 +21,79 @@
     }
   });
   const mobile = matchMedia("(max-width:800px)");
-  const shelf = $("#library");
-  const search = $("#search");
-  const folders = [...shelf.querySelectorAll("details")];
-  const openButton = $("#open");
-  const expanded = () => root.classList.contains("expanded");
+  const resource = $("#resource-filter");
+  if (resource) {
+    resource.oninput = () => {
+      const q = resource.value.trim().toLowerCase();
+      let total=0;
+      document.querySelectorAll(".link-group").forEach((group,i)=>{
+        group.querySelectorAll("a").forEach(a=>{
+          a.hidden = !(group.id+" "+a.textContent+" "+a.href).toLowerCase().includes(q);
+          if (!a.hidden) total++;
+        });
+        group.hidden = !group.querySelector("a:not([hidden])");
+        document.querySelectorAll(".local a")[i].hidden = group.hidden;
+      });
+      $("#no-links").hidden = total>0;
+    };
+  }
 
-  // Do not persist the full-screen mobile panel across document navigations.
-  function save() {
+  async function copyValue(button, text) {
+    const previous = button.dataset.label || button.textContent;
+    button.dataset.label = previous;
     try {
-      if (!mobile.matches) sessionStorage.setItem("paper.open", expanded() ? "1" : "0");
-      sessionStorage.setItem("paper.library", JSON.stringify({
-        query:search.value, scroll:shelf.scrollTop,
-        folders:folders.filter(d => d.open).map(d => d.dataset.folder)
-      }));
-    } catch {}
-  }
-  function filter(reveal) {
-    const term = search.value.trim().toLowerCase();
-    for (const folder of folders) {
-      const links = [...folder.querySelectorAll("a")];
-      for (const link of links) link.hidden = !link.textContent.toLowerCase().includes(term);
-      folder.hidden = links.every(link => link.hidden);
-      if (term && reveal && !folder.hidden) folder.open = true;
+      await navigator.clipboard.writeText(text);
+      button.textContent = "已复制";
+    } catch {
+      window.prompt("请手动复制",text);
     }
-    $("#empty").hidden = folders.some(d => !d.hidden);
+    setTimeout(()=>button.textContent=previous,1400);
   }
-  function restore() {
-    try {
-      const state = JSON.parse(sessionStorage.getItem("paper.library"));
-      root.classList.toggle("expanded", !mobile.matches && sessionStorage.getItem("paper.open")==="1");
-      if (state) {
-        search.value = state.query;
-        for (const d of folders) d.open = state.folders.includes(d.dataset.folder);
-        filter(false);
-        shelf.scrollTop = state.scroll;
+  for (const p of document.querySelectorAll("article p")) {
+    const line = p.firstChild;
+    if (!line || line.nodeType!==Node.TEXT_NODE || !/^\/{2,3}[A-Za-z]/.test(line.textContent)) continue;
+    const row=document.createElement("span");
+    row.className="command";
+    const code=document.createElement("code"), button=document.createElement("button");
+    code.textContent=line.textContent.trim();
+    button.textContent="复制";
+    button.onclick=()=>copyValue(button,code.textContent);
+    row.append(code,button);
+    if (line.nextSibling?.nodeName==="BR") line.nextSibling.remove();
+    line.replaceWith(row);
+  }
+  const fps=$("#fps"), frames=$("#frames"), tc=$("#tc");
+  if (fps) {
+    const copy=$("#copy-time"), duration=$("#duration");
+    function update(fromTC) {
+      const rate=Number(fps.value);
+      let n=Number(frames.value);
+      function invalid(text) {
+        copy.disabled=true;
+        duration.textContent=text;
+        if (fromTC) frames.value=""; else tc.value="";
       }
-    } catch {}
-    openButton.setAttribute("aria-expanded", expanded());
-  }
-  restore();
-  window.addEventListener("pagehide",save);
-  window.addEventListener("pageshow",event => { if (event.persisted) restore(); });
-  mobile.addEventListener("change", () => {
-    // Keep the live filter, folders and scroll offset instead of replaying an earlier page.
-    let open = false;
-    try { open = !mobile.matches && sessionStorage.getItem("paper.open")==="1"; } catch {}
-    root.classList.toggle("expanded",open);
-    openButton.setAttribute("aria-expanded",open);
-  });
-  shelf.addEventListener("click",event => { if (event.target.closest("a")) save(); });
-  search.addEventListener("input",() => { filter(true); shelf.scrollTop=0; });
-  function toggle(on) {
-    const anchor = [...document.querySelectorAll("article :is(h2,h3,h5,p,li)")].reverse()
-      .find(node => node.getBoundingClientRect().top < 110);
-    const before = anchor?.getBoundingClientRect().top;
-    root.classList.toggle("expanded",on);
-    openButton.setAttribute("aria-expanded",on);
-    if (on && !mobile.matches) search.focus({preventScroll:true});
-    if (!on) openButton.focus({preventScroll:true});
-    save();
-    if (anchor && !mobile.matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const stage = $("#stage");
-      const settle = () => window.scrollBy(0,anchor.getBoundingClientRect().top-before);
-      stage.ontransitionend = event => {
-        if (event.target!==stage || event.propertyName!=="margin-left") return;
-        stage.ontransitionend=null;
-        settle();
-      };
+      if (fromTC) {
+        if (!/^\d{1,6}:\d{2}:\d{2}:\d{2}$/.test(tc.value)) return invalid("格式示例 00:00:05:00");
+        const [h,m,s,f]=tc.value.split(":").map(Number);
+        if (m>=60||s>=60||f>=rate) return invalid("分、秒须小于 60，帧须小于 "+rate);
+        n=((h*60+m)*60+s)*rate+f;
+      } else if (!/^\d{1,9}$/.test(frames.value)) return invalid("请填写非负整数帧数");
+      if (n>999999999) return invalid("最多支持 999999999 帧");
+      if (fromTC) frames.value=n;
+      else {
+        const s=Math.floor(n/rate);
+        tc.value=[Math.floor(s/3600),Math.floor(s/60)%60,s%60,n%rate].map(v=>String(v).padStart(2,"0")).join(":");
+      }
+      copy.disabled=false;
+      duration.textContent=(n/rate).toFixed(3)+" 秒";
     }
+    frames.oninput=()=>update(false);
+    tc.oninput=()=>update(true);
+    fps.onchange=()=>update(frames.value==="");
+    copy.onclick=()=>copyValue(copy,tc.value);
+    update(false);
   }
-  openButton.onclick = () => toggle(!expanded());
-  $("#close").onclick = () => toggle(false);
   const font = $("#font");
   const sizes = $("#sizes");
   function hideSizes() {
@@ -103,9 +104,8 @@
   document.addEventListener("keydown", e => {
     if (e.key!=="Escape") return;
     if (sizes && !sizes.hidden) hideSizes();
-    else if (expanded()) toggle(false);
   });
-  if (!font) return;
+  if (!font || !$("article")) return;
   const article = $("article");
   function resize(value) {
     const offset = Math.max(-2,Math.min(4,value));
@@ -157,19 +157,37 @@
     nav?.append(link);
     links.push(link);
   }
+  const chapters = $("#chapters");
+  function menu(on) {
+    chapters.setAttribute("aria-expanded",on);
+    if (on) {
+      const active = nav.querySelector("[aria-current]");
+      if (active) nav.scrollTop += active.getBoundingClientRect().top-nav.getBoundingClientRect().top-12;
+    }
+  }
+  chapters.onclick = () => menu(chapters.getAttribute("aria-expanded")!=="true");
+  document.addEventListener("click", e => { if (!chapters.contains(e.target)) menu(false); });
+  document.addEventListener("keydown", e => {
+    if (e.key==="Escape" && chapters.getAttribute("aria-expanded")==="true") {
+      menu(false);
+      chapters.focus();
+    }
+  });
   let current = -1;
+  mobile.addEventListener("change", () => { menu(false); current=-1; sync(); });
   function sync() {
     const max = Math.max(1,root.scrollHeight-innerHeight);
     $("#bar").style.width = Math.min(100,100*scrollY/max)+"%";
     if (!links.length) return;
     let pos = 0;
-    while (pos+1<headings.length && headings[pos+1].getBoundingClientRect().top<=125) pos++;
+    while (pos+1<headings.length && headings[pos+1].getBoundingClientRect().top<=(mobile.matches ? 172 : 125)) pos++;
     if (pos===current) return;
     current=pos;
+    chapters.querySelector("span").textContent = links[pos].textContent;
     links.forEach((link,i)=>{
       if (i===pos) link.setAttribute("aria-current","location");
       else link.removeAttribute("aria-current");
-      link.hidden = link.classList.contains("sub") && link.dataset.chapter!==links[pos].dataset.chapter;
+      link.hidden = !mobile.matches && link.classList.contains("sub") && link.dataset.chapter!==links[pos].dataset.chapter;
     });
     if (!mobile.matches) {
       const box = outline.getBoundingClientRect(), active = links[pos].getBoundingClientRect();

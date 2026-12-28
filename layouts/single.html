@@ -8,17 +8,22 @@
   {{ $html = replaceRE "(?s)^\\s*<h1[^>]*>.*?</h1>" "" $html 1 }}
 {{ end }}
 <div class="hero">
-  <div class="meta"><a href="{{ .Parent.RelPermalink }}">{{ partial "label.html" .Parent }} / {{ printf "%02d" .Weight }}</a>{{ with .Params.type }}　{{ . }}{{ end }}{{ if not .Date.IsZero }}　·　{{ .Date.Format "2006.01.02" }}{{ end }}</div>
+  <div class="meta"><a href="{{ .Parent.RelPermalink }}">{{ partial "label.html" .Parent }}{{ with .Weight }} / {{ printf "%02d" . }}{{ end }}</a>{{ with .Params.type }}　{{ . }}{{ end }}{{ if not .Date.IsZero }}　·　{{ .Date.Format "2006.01.02" }}{{ end }}</div>
   {{ $heading = replaceRE "\x22([^\x22]+)\x22" "“${1}”" $heading }}
+  {{ $heading = replaceRE "“([^”]+)\x22" "“$1”" $heading }}
   <h1 {{ with $anchor }}id="{{ . }}"{{ end }}>{{ $parts := split $heading "：" }}{{ if and (gt (len $parts) 1) (gt (strings.RuneCount $heading) 15) }}{{ index $parts 0 }}<br>{{ $tail := delimit (after 1 $parts) "：" }}{{ with findRESubmatch "^“([^”]+)”(.+)$" $tail 1 }}<em>“{{ index . 0 1 }}”</em>{{ index . 0 2 }}{{ else }}<em>{{ $tail }}</em>{{ end }}{{ else }}{{ $heading }}{{ end }}</h1>
   {{ with partial "description.html" . }}
     <div class="deck">{{ . }}</div>
     {{ $html = replaceRE "(?s)^\\s*<blockquote>\\s*<p>[^\\n]*说明</strong>[^<]*(?:<br\\s*/?>[^<]*)*</p>\\s*</blockquote>" "" $html 1 }}
   {{ end }}
+  {{ if or (strings.HasSuffix .Section "文集") .Params.cover }}
+  <div class="artcontrol"><button id="arttoggle" aria-controls="heroart" aria-expanded="false">＋ 展开头图</button></div>
+  <div id="heroart" class="heroart" hidden><img loading="lazy" src="{{ partial "cover.html" . }}" alt=""></div>
+  {{ end }}
 </div>
 <div class="layout">
-  <aside id="outline"><small>文章目录　/　INDEX</small>{{ .TableOfContents }}</aside>
+  <aside aria-label="本文目录" id="outline"><button id="chapters" aria-expanded="false" aria-controls="TableOfContents">本文目录 <span></span></button><small>本文目录　/　CONTENTS</small>{{ .TableOfContents }}</aside>
   <article>{{ $html | safeHTML }}</article>
 </div>
-<footer><a href="{{ site.Home.RelPermalink }}">← 返回首页</a><a href="#top">回到顶部 ↑</a></footer>
+<footer><a href="{{ .FirstSection.RelPermalink }}">← 返回{{ .Section | replaceRE "^[0-9]+[.]" "" }}</a><a href="#top">回到顶部 ↑</a></footer>
 {{ end }}

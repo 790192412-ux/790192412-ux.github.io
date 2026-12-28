@@ -10,41 +10,43 @@
 <script>
 try {
   if (localStorage.getItem("paper.theme")==="dark") document.documentElement.dataset.theme="dark";
-  if (matchMedia("(min-width:801px)").matches && sessionStorage.getItem("paper.open")==="1") document.documentElement.classList.add("expanded");
   document.documentElement.style.setProperty("--size", Number(localStorage.getItem("paper.font")) || 0);
 } catch {}
 </script>
 <script defer src="{{ "paper/site.js" | relURL }}"></script>
+<link rel="stylesheet" href="{{ "paper/reading.css" | relURL }}">
+<script defer src="{{ "paper/reading.js" | relURL }}"></script>
 </head>
-<body>
+{{ $hasTree := and .IsPage (gt (len .FirstSection.RegularPagesRecursive) 1) }}
+<body{{ if .IsPage }} class="reader"{{ end }}>
 <header><div class="wrap">
   <a href="{{ site.Home.RelPermalink }}" class="brand"><img src="{{ "paper/avatar.jpg" | relURL }}" alt="" width="34" height="34">梦生 <small>MENGSHENG</small></a>
-  <nav aria-label="阅读工具">
-    <button id="open" aria-controls="library" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3h4v14H2zM8 3h3v14H8zM13 4l3-1 3 13-3 1z"/></svg>文章库</button>
-    {{ if .IsPage }}<button id="font" aria-controls="sizes" aria-expanded="false">Aa　字号</button>
+  {{ partial "primary.html" . }}
+  <nav class="tools" aria-label="阅读工具">
+    {{ if $hasTree }}
+    <button id="showfiles" aria-expanded="false" aria-controls="files" title="展开栏目目录" aria-label="展开栏目目录">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2.6"/><path class="inkbar" d="M4.7 4H12V20H4.7Q2 20 2 17.3V6.7Q2 4 4.7 4Z"/></svg>
+    </button>
+    {{ end }}
+    <button id="open" aria-expanded="false" title="全站搜索（/）" aria-label="全站搜索" aria-controls="library"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.3" cy="10.3" r="6.8"/><path d="m15.5 15.5 5 5"/></svg></button>
+    {{ if .IsPage }}
+    <button id="font" aria-controls="sizes" aria-expanded="false" title="调整正文字号" aria-label="调整正文字号"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19 7 5h1l5 14M4 14h7M14.5 19l3.4-9h.7l3.4 9M16 16h4.5"/></svg></button>
     <div id="sizes" hidden><button id="minus" aria-label="减小字号">−</button><output></output><button id="plus" aria-label="增大字号">＋</button><button id="reset">还原</button></div>{{ end }}
     <button id="theme" aria-label="切换到深色模式" title="切换到深色模式">
       <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.3A9 9 0 0 1 9.7 3.5a9 9 0 1 0 10.8 10.8Z"/></svg>
       <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
     </button>
-    <noscript><a href="{{ "docs/" | relURL }}">全部文章</a></noscript>
+
   </nav>
 </div>{{ if .IsPage }}<div id="bar"></div>{{ end }}</header>
-<aside id="library" aria-label="文章库">
-  <div class="shelf">文章库 <small>ARCHIVE</small><button id="close" aria-label="收起文章库">×</button></div>
-  <input type="search" id="search" placeholder="搜索文章标题" aria-label="搜索文章标题">
-  <div id="folders">
-    {{ range (site.GetPage "/docs").Sections.ByWeight }}
-    <details data-folder="{{ .RelPermalink }}" {{ if or (.IsAncestor $) (.Eq $) (and $.IsHome (eq .Weight 1)) }}open{{ end }}>
-      <summary>{{ partial "label.html" . }}<small>{{ printf "%02d" (len .RegularPages) }}</small></summary>
-      {{ range .RegularPages.ByWeight }}
-      <a href="{{ .RelPermalink }}" {{ if .Eq $ }}aria-current="page"{{ end }}>{{ .Title }}</a>
-      {{ end }}
-    </details>
-    {{ end }}
-  </div>
-  <p id="empty" hidden>没有匹配的文章。</p>
-</aside>
-<div id="stage"><main class="wrap" id="top">{{ block "main" . }}{{ end }}</main></div>
+<div id="stage"><main class="wrap" id="top">
+  {{ if $hasTree }}{{ partial "tree.html" . }}{{ end }}
+  {{ block "main" . }}{{ end }}
+  <aside hidden id="library" aria-label="全站搜索">
+    <div class="shelf"><small>全站搜索</small><button id="close" aria-label="关闭搜索" title="关闭搜索 (Esc)">×</button></div>
+    <input type="search" id="search" autocomplete="off" placeholder="搜索标题与正文" aria-label="搜索标题与正文" data-index="{{ "index.json" | relURL }}">
+    <div id="feedback" role="status"></div><div id="search-results"></div>
+  </aside>
+</main></div>
 </body>
 </html>

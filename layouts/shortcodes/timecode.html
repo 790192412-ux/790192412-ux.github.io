@@ -1,0 +1,7 @@
+      <div class="converter">
+        <label>帧率（fps）<select id="fps">{{ range slice 24 25 30 50 60 }}<option {{ if eq . 30 }}selected{{ end }}>{{ . }}</option>{{ end }}</select></label>
+        <label>总帧数<input id="frames" inputmode="numeric" value="150" maxlength="9"></label>
+        <label>时：分：秒：帧<input id="tc" value="00:00:05:00" maxlength="15" spellcheck="false"></label>
+      </div>
+      <div class="result"><span id="duration" aria-live="polite"></span><button id="copy-time">复制时间码</button></div>
+      <noscript>启用 JavaScript 后可使用换算器。</noscript>

@@ -1,1 +1,20 @@
-{{ define "main" }}{{ partial "listing.html" . }}{{ end }}
+{{ define "main" }}
+<div class="intro">
+  <div class="slogan">{{ .Params.signature }}<span>。</span></div>
+  <div class="out">{{ .Content }}</div>
+</div>
+<section class="features" aria-label="首页文章">
+  {{ $pages := slice }}
+  {{ range .Params.featured }}
+    {{ with site.GetPage . }}{{ $pages = $pages | append . }}{{ else }}{{ warnf "首页找不到文章 %s" . }}{{ end }}
+  {{ end }}
+  {{ range $i,$page := first 3 $pages }}
+  <a href="{{ .RelPermalink }}" class="entry">
+    <small>{{ printf "%02d" (add $i 1) }}　{{ partial "label.html" .Parent }}</small>
+    <div><strong>{{ .Title }}</strong>
+      {{ with .Params.guideIntro | default (partial "description.html" .) }}<p>{{ . }}</p>{{ end }}
+    </div><i aria-hidden="true">→</i>
+  </a>
+  {{ end }}
+</section>
+{{ end }}

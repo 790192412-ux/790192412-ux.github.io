@@ -1,0 +1,12 @@
+{{ partial "mast.html" (dict "title" .Title "en" "WORKSHOP") }}
+<div class="spread studio">
+  <div class="workbench">
+    {{ range .RegularPages.ByWeight }}
+    <section>
+      <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+      {{ .Content }}
+    </section>
+    {{ end }}
+    {{ .Content }}
+  </div>
+</div>

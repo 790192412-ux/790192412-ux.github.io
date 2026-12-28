@@ -1,0 +1,19 @@
+{{ $section := .FirstSection }}
+{{ $label := printf "%s目录" (replaceRE "^[0-9]+[.]" "" .Section) }}
+<aside id="files" hidden aria-label="{{ $label }}" data-key="{{ $section.RelPermalink }}">
+  <div class="treehead"><small>{{ $label }}　/　INDEX</small><button class="dismiss" aria-label="收起{{ $label }}">×</button></div>
+  <div class="branches">
+  {{ $groups := sort $section.Sections "Path" }}
+  {{ if $section.RegularPages }}{{ $groups = $groups | append $section }}{{ end }}
+  {{ range $groups }}
+    {{ $pages := .RegularPagesRecursive.ByWeight }}
+    {{ if .Eq $section }}{{ $pages = .RegularPages.ByWeight }}{{ end }}
+    <details data-dir="{{ .RelPermalink }}" {{ if .IsAncestor $ }}open{{ end }}>
+      <summary>{{ .Title }}<small>{{ printf "%02d" (len $pages) }}</small></summary>
+      {{ range $i,$page := $pages }}
+      <a href="{{ .RelPermalink }}" title="{{ .Title }}" {{ if .Eq $ }}aria-current="page"{{ end }}><span>{{ printf "%02d" (add $i 1) }}</span><b>{{ .Title }}</b></a>
+      {{ end }}
+    </details>
+  {{ end }}
+  </div>
+</aside>
