@@ -34,6 +34,7 @@
     if (!tree) return
     if (!tree.hidden) treeState.scroll = tree.scrollTop
     tree.hidden = !on
+    for (const el of document.querySelectorAll('.reader .hero,.reader article,.reader #outline,.reader footer')) el.inert=on && !wide.matches
     if (wide.matches) treeState.open = on
     updateToggle()
     if (on) {
@@ -138,7 +139,7 @@
   function layout() {
     const dock = panel.hidden ? '' : wide.matches && document.body.classList.contains('reader') ? 'right' : 'full'
     root.dataset.docked = dock
-    for (const el of document.querySelectorAll('main > :not(#library)')) el.inert = dock==='full'
+    for (const el of document.querySelectorAll('main > :not(#library)')) el.inert = dock==='full' || (!wide.matches && tree && !tree.hidden && el!==tree)
     updateToggle()
     open.setAttribute('aria-expanded',!panel.hidden)
   }
@@ -168,6 +169,7 @@
       if (!panel.hidden) { e.preventDefault(); closeSearch() }
       else if (!wide.matches && tree && !tree.hidden) showTree(false)
     }
+    if (document.querySelector('#sheet[open]')) return
     if (e.key==='/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.matches('input,select,textarea,[contenteditable]')) {
       e.preventDefault()
       showSearch()

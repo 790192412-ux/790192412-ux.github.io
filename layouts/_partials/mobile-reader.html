@@ -1,0 +1,13 @@
+<nav id="dock" aria-label="阅读操作" hidden>
+  <button id="listButton" aria-haspopup="dialog" aria-controls="sheet" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11"/></svg>
+    本文目录
+  </button>
+</nav>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <button id="grip" aria-label="调整目录高度" aria-expanded="false"></button>
+  <div class="sheetHead">
+    <strong id="sheetTitle">本文目录</strong><small id="percent"></small>
+    <button aria-label="关闭目录" id="exitSheet">×</button>
+  </div>
+</dialog>

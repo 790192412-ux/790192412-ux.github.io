@@ -161,6 +161,25 @@
     links.push(link);
   }
   const chapters = $("#chapters");
+  const folds = [];
+  for (const link of links) {
+    if (link.classList.contains('sub')) continue;
+    const children = links.filter(l=>l.classList.contains('sub') && l.dataset.chapter===link.dataset.chapter);
+    if (!children.length) continue;
+    const row = document.createElement('div');
+    row.className='toc-row';
+    link.before(row);
+    const btn = document.createElement('button');
+    btn.setAttribute('aria-label','切换小节 · '+link.textContent);
+    row.append(link,btn);
+    function expand(on) {
+      btn.setAttribute('aria-expanded',String(on));
+      for (const child of children) child.hidden=!on;
+    }
+    folds.push({link,expand});
+    btn.onclick=e=>{e.stopPropagation();expand(btn.getAttribute('aria-expanded')!=='true')};
+  }
+
   function menu(on) {
     chapters.setAttribute("aria-expanded",on);
     if (on) {
@@ -183,15 +202,16 @@
     $("#bar").style.width = Math.min(100,100*scrollY/max)+"%";
     if (!links.length) return;
     let pos = 0;
-    while (pos+1<headings.length && headings[pos+1].getBoundingClientRect().top<=(mobile.matches ? 172 : 125)) pos++;
+    while (pos+1<headings.length && headings[pos+1].getBoundingClientRect().top<=(mobile.matches ? 86 : 125)) pos++;
     if (pos===current) return;
     current=pos;
     chapters.querySelector("span").textContent = links[pos].textContent;
     links.forEach((link,i)=>{
       if (i===pos) link.setAttribute("aria-current","location");
       else link.removeAttribute("aria-current");
-      link.hidden = !mobile.matches && link.classList.contains("sub") && link.dataset.chapter!==links[pos].dataset.chapter;
+      link.hidden = link.dataset.chapter!=="0" && link.classList.contains("sub") && link.dataset.chapter!==links[pos].dataset.chapter;
     });
+    for (const f of folds) f.expand(f.link.dataset.chapter===links[pos].dataset.chapter);
     if (!mobile.matches) {
       const box = outline.getBoundingClientRect(), active = links[pos].getBoundingClientRect();
       if (active.bottom>box.bottom || active.top<box.top) outline.scrollTop+=active.top-box.top-65;

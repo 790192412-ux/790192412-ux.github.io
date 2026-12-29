@@ -22,6 +22,8 @@ try {
 <script defer src="{{ "paper/site.js" | relURL }}"></script>
 <script defer src="{{ "paper/reading.js" | relURL }}"></script>
 {{ end }}
+<link rel="stylesheet" href="{{ "paper/mobile.css" | relURL }}">
+{{ if .IsPage }}<script defer src="{{ "paper/mobile.js" | relURL }}"></script>{{ end }}
 </head>
 {{ $hasTree := and .IsPage (gt (len .FirstSection.RegularPagesRecursive) 1) }}
 <body{{ if .IsHome }} class="landing"{{ else if .IsPage }} class="reader"{{ else if .IsSection }} class="catalogue"{{ end }}>
@@ -58,5 +60,6 @@ try {
   </aside>
 </main></div>
 {{ end }}
+{{ if .IsPage }}{{ partial "mobile-reader.html" . }}{{ end }}
 </body>
 </html>

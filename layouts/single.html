@@ -11,7 +11,7 @@
   <div class="meta"><a href="{{ .Parent.RelPermalink }}">{{ partial "label.html" .Parent }}{{ with .Weight }} / {{ printf "%02d" . }}{{ end }}</a>{{ with .Params.type }}　{{ . }}{{ end }}{{ if not .Date.IsZero }}　·　{{ .Date.Format "2006.01.02" }}{{ end }}</div>
   {{ $heading = replaceRE "\x22([^\x22]+)\x22" "“${1}”" $heading }}
   {{ $heading = replaceRE "“([^”]+)\x22" "“$1”" $heading }}
-  <h1 {{ with $anchor }}id="{{ . }}"{{ end }}>{{ $parts := split $heading "：" }}{{ if and (gt (len $parts) 1) (gt (strings.RuneCount $heading) 15) }}{{ index $parts 0 }}<br>{{ $tail := delimit (after 1 $parts) "：" }}{{ with findRESubmatch "^“([^”]+)”(.+)$" $tail 1 }}<em>“{{ index . 0 1 }}”</em>{{ index . 0 2 }}{{ else }}<em>{{ $tail }}</em>{{ end }}{{ else }}{{ $heading }}{{ end }}</h1>
+  <h1 {{ with $anchor }}id="{{ . }}"{{ end }}>{{ $parts := split $heading "：" }}{{ if and (gt (len $parts) 1) (gt (strings.RuneCount $heading) 15) }}{{ index $parts 0 }}<span class="mobile-colon">：</span><br>{{ $tail := delimit (after 1 $parts) "：" }}{{ with findRESubmatch "^“([^”]+)”(.+)$" $tail 1 }}<em>“{{ index . 0 1 }}”</em>{{ index . 0 2 }}{{ else }}<em>{{ $tail }}</em>{{ end }}{{ else }}{{ $heading }}{{ end }}</h1>
   {{ with partial "description.html" . }}
     <div class="deck">{{ . }}</div>
     {{ $html = replaceRE "(?s)^\\s*<blockquote>\\s*<p>[^\\n]*说明</strong>[^<]*(?:<br\\s*/?>[^<]*)*</p>\\s*</blockquote>" "" $html 1 }}
