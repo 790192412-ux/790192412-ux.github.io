@@ -1,8 +1,7 @@
 {{ define "main" }}
   {{ $section := .Section | replaceRE "^[0-9]+[.]" "" }}
-  {{ if eq $section "攻略" }}{{ partial "gaming.html" . }}
+  {{ if or .Params.reserved .FirstSection.Params.reserved }}<div class="titlebar"><h1>{{ .Title }}</h1></div><p>暂未开放</p>
   {{ else if eq $section "资源" }}{{ partial "resources.html" . }}
-  {{ else if eq $section "工坊" }}{{ partial "workshop.html" . }}
   {{ else if eq $section "关于" }}{{ partial "about.html" . }}
   {{ else }}{{ partial "listing.html" . }}{{ end }}
 {{ end }}

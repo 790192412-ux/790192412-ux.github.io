@@ -1,20 +1,21 @@
 {{ define "main" }}
-<div class="intro">
-  <div class="slogan">{{ .Params.signature }}<span>。</span></div>
-  <div class="out">{{ .Content }}</div>
-</div>
-<section class="features" aria-label="首页文章">
-  {{ $pages := slice }}
-  {{ range .Params.featured }}
-    {{ with site.GetPage . }}{{ $pages = $pages | append . }}{{ else }}{{ warnf "首页找不到文章 %s" . }}{{ end }}
-  {{ end }}
-  {{ range $i,$page := first 3 $pages }}
-  <a href="{{ .RelPermalink }}" class="entry">
-    <small>{{ printf "%02d" (add $i 1) }}　{{ partial "label.html" .Parent }}</small>
-    <div><strong>{{ .Title }}</strong>
-      {{ with .Params.guideIntro | default (partial "description.html" .) }}<p>{{ . }}</p>{{ end }}
-    </div><i aria-hidden="true">→</i>
-  </a>
-  {{ end }}
-</section>
+<main class="front">
+  <div class="signature">{{ partial "brand.html" . }}</div>
+  <h1>{{ .Params.signature }}。</h1>
+  <nav class="triptych" aria-label="主要栏目">
+    {{ range sort site.Home.Sections "Path" }}
+      {{ if not .Params.reserved }}
+      <a class="portal" href="{{ .RelPermalink }}">
+        <div>{{ partial (printf "symbols/%s.html" (.Params.symbol | default "book")) . }}</div>
+        <section><strong>{{ .Section | replaceRE "^[0-9]+[.]" "" }}</strong><small>{{ .Params.english }}</small></section>
+      </a>
+      {{ end }}
+    {{ end }}
+  </nav>
+  <footer>{{ .Content }}
+    <div class="reserve">{{ range sort site.Home.Sections "Path" }}
+      {{ if .Params.reserved }}<span aria-disabled="true">{{ .Section | replaceRE "^[0-9]+[.]" "" }}</span>{{ end }}
+    {{ end }}</div>
+  </footer>
+</main>
 {{ end }}

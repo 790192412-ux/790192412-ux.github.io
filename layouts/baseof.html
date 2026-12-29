@@ -13,14 +13,21 @@ try {
   document.documentElement.style.setProperty("--size", Number(localStorage.getItem("paper.font")) || 0);
 } catch {}
 </script>
-<script defer src="{{ "paper/site.js" | relURL }}"></script>
+
 <link rel="stylesheet" href="{{ "paper/reading.css" | relURL }}">
+{{ if .IsHome }}
+<link rel="stylesheet" href="{{ "paper/landing.css" | relURL }}">
+{{ else }}
+{{ if .IsSection }}<link rel="stylesheet" href="{{ "paper/catalogue.css" | relURL }}">{{ end }}
+<script defer src="{{ "paper/site.js" | relURL }}"></script>
 <script defer src="{{ "paper/reading.js" | relURL }}"></script>
+{{ end }}
 </head>
 {{ $hasTree := and .IsPage (gt (len .FirstSection.RegularPagesRecursive) 1) }}
-<body{{ if .IsPage }} class="reader"{{ end }}>
+<body{{ if .IsHome }} class="landing"{{ else if .IsPage }} class="reader"{{ else if .IsSection }} class="catalogue"{{ end }}>
+{{ if not .IsHome }}
 <header><div class="wrap">
-  <a href="{{ site.Home.RelPermalink }}" class="brand"><img src="{{ "paper/avatar.jpg" | relURL }}" alt="" width="34" height="34">梦生 <small>MENGSHENG</small></a>
+  {{ partial "brand.html" . }}
   {{ partial "primary.html" . }}
   <nav class="tools" aria-label="阅读工具">
     {{ if $hasTree }}
@@ -41,12 +48,15 @@ try {
 </div>{{ if .IsPage }}<div id="bar"></div>{{ end }}</header>
 <div id="stage"><main class="wrap" id="top">
   {{ if $hasTree }}{{ partial "tree.html" . }}{{ end }}
-  {{ block "main" . }}{{ end }}
+{{ end }}
+{{ block "main" . }}{{ end }}
+{{ if not .IsHome }}
   <aside hidden id="library" aria-label="全站搜索">
     <div class="shelf"><small>全站搜索</small><button id="close" aria-label="关闭搜索" title="关闭搜索 (Esc)">×</button></div>
     <input type="search" id="search" autocomplete="off" placeholder="搜索标题与正文" aria-label="搜索标题与正文" data-index="{{ "index.json" | relURL }}">
     <div id="feedback" role="status"></div><div id="search-results"></div>
   </aside>
 </main></div>
+{{ end }}
 </body>
 </html>

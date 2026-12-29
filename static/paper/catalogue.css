@@ -1,0 +1,48 @@
+.booklink svg{width:21px;height:21px;margin-left:auto;align-self:center;color:var(--sub);transition:transform .35s ease}
+.catalogue .titlebar{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.catalogue #resource-filter{width:min(280px,40%);background:var(--bg);font-size:14px;padding:7px 14px;border-radius:10px}
+.catalogue .filterbar>span{font-size:14px;padding:8px 0;border-bottom:2px solid var(--ink)}
+.shelves{width:min(880px,89%);margin:auto;padding-bottom:60px}
+.collection{border-bottom:1px solid var(--line);padding:25px 0}
+.booklink{display:grid;grid-template-columns:clamp(154px,21%,196px) minmax(0,1fr) 24px;align-items:center;gap:4.5%;list-style:none}
+.booklink::-webkit-details-marker{display:none}
+.booklink .caption small{float:none}
+.booklink img{display:block}
+.actions .quiet-link,.actions summary{font-size:13px;line-height:1.75;color:var(--sub)}
+.actions summary{width:fit-content}
+.collection .links-grid{margin:22px 0 0}
+.collection .links-grid a{padding-inline:4px 24px}
+.collection summary svg{transform:rotate(90deg)}
+.collection[open] summary svg{transform:rotate(-90deg)}
+.shelves>.quiet-link{display:inline-block;margin-top:28px;font-size:13px;color:var(--sub)}
+@media(min-width:641px), (hover:hover){
+ .booklink:hover img{transform:scale(1.04)}
+ .booklink:hover strong{text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:1px}
+}
+@media(max-width:800px){
+ .shelves{width:95%}
+ .booklink{grid-template-columns:28% minmax(0,1fr) 18px;gap:4%}
+ .booklink .caption strong{font-size:18px}
+}
+@media(max-width:640px){
+ .catalogue .titlebar{flex-direction:column;align-items:start}
+ .catalogue #resource-filter{width:100%}
+ .booklink .caption strong{font-size:16px}
+ .booklink .picture{aspect-ratio:1.15}
+ .booklink .caption p{display:none}
+ .collection .links-grid{grid-template-columns:1fr}
+}
+.booklink .picture img[src$="library.svg"]{object-position:50% 63%}
+.booklink{cursor:pointer}
+.filters{flex-wrap:wrap;row-gap:0;min-width:0}
+.filters a{overflow-wrap:anywhere}
+#total{flex:none;margin-left:12px}
+.tiles{grid-auto-rows:auto}
+.tile{position:relative}
+.tile strong a::after{content:"";position:absolute;inset:0}
+.tile strong a:focus-visible::after{outline:2px solid currentColor;outline-offset:2px}
+.tile .actions{position:relative;margin-top:7px}
+.tile .actions details:not(:first-child){margin-top:8px}
+.tile .picture img[src$="/paper/guides.svg"]{object-position:50% 35%}
+.empty-list{margin:46px 0;text-align:center;color:var(--sub)}
+@media(max-width:640px){.tile .shortcuts{margin-left:-46%}}

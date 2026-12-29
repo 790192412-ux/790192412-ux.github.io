@@ -1,34 +1,19 @@
-{{ partial "mast.html" (dict "title" .Title "en" "GAMING") }}
-{{ .Content }}
-{{ $names := (sort .Sections "Path") }}
-{{ if or (not $names) .RegularPages }}{{ $names = $names | append . }}{{ end }}
-<div class="spread{{ if eq (len $names) 1 }} solo-game{{ end }}">
-  {{ if gt (len $names) 1 }}
-  <nav class="local" aria-label="游戏目录"><small>游戏　/　GAMES</small>
-    {{ range $i,$name := $names }}<a href="#game-{{ $i }}">{{ $name.Title }}</a>{{ end }}
-  </nav>
-  {{ end }}
-  <div class="guide-list">
-    {{ range $i,$name := $names }}
-    {{ if not ($name.Eq $) }}<h2 id="game-{{ $i }}"><a href="{{ $name.RelPermalink }}">{{ $name.Title }}</a></h2>{{ else }}<span id="game-{{ $i }}"></span>{{ end }}
-    {{ range $name.RegularPages.ByWeight }}
-      <section class="guide">
-        <small>{{ .Params.guideKind | default "游戏攻略" }}</small>
-        <h3><a href="{{ .RelPermalink }}">{{ .Title }} <span>→</span></a></h3>
-        {{ with .Params.guideIntro }}<p>{{ . }}</p>{{ end }}
-        {{ with findRE "https://www[.]bilibili[.]com/video/[a-zA-Z0-9]+/" .RawContent 1 }}
-          <a class="quiet-link" href="{{ index . 0 }}" target="_blank" rel="noopener">在 B 站看视频 ↗</a>
-        {{ end }}
-        {{ if .Params.quickLinks }}
-          <details class="commands"><summary>查看镜头指令</summary><div class="shortcuts">
-          {{ $page := . }}
-          {{ range findRESubmatch "<h3 id=\"([^\"]+)\">([^<]+)</h3>" .Content }}
-            <a href="{{ $page.RelPermalink }}#{{ index . 1 }}">{{ index . 2 }}</a>
-          {{ end }}
-          </div></details>
-        {{ end }}
-      </section>
-    {{ end }}
+{{/* 攻略卡片的附加操作。分类、排序和封面统一由 listing.html 处理。 */}}
+{{ $videos := findRE "https://www[.]bilibili[.]com/video/[a-zA-Z0-9]+" .RawContent 1 }}
+{{ $headings := slice }}
+{{ if .Params.quickLinks }}
+  {{ $headings = findRESubmatch "<h3 id=\"([^\"]+)\">(.+?)</h3>" .Content }}
+{{ end }}
+{{ if or $videos $headings }}
+  <div class="actions">
+    {{ with $videos }}<a class="quiet-link" href="{{ index . 0 }}/" target="_blank" rel="noopener">在 B 站看视频</a>{{ end }}
+    {{ with $headings }}
+      <details class="commands">
+        <summary>查看镜头指令</summary>
+        <div class="shortcuts">
+          {{ range . }}<a href="{{ $.RelPermalink }}#{{ index . 1 }}">{{ index . 2 | plainify }}</a>{{ end }}
+        </div>
+      </details>
     {{ end }}
   </div>
-</div>
+{{ end }}

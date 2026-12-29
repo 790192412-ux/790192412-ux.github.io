@@ -1,4 +1,5 @@
 ---
+reserved: true
 title: 创作工坊
 aliases: ["/workshop/"]
 ---

@@ -1,5 +1,6 @@
 <nav class="primary" aria-label="主导航">
   {{ range (sort site.Home.Sections "Path") }}
-    <a href="{{ .RelPermalink }}" title="{{ .Title }}" {{ if or (.Eq $) (.IsAncestor $) }}aria-current="page"{{ end }}>{{ .Section | replaceRE "^[0-9]+[.]" "" }}</a>
+    {{ if .Params.reserved }}<span aria-disabled="true">{{ .Section | replaceRE "^[0-9]+[.]" "" }}</span>{{ else }}
+    <a href="{{ .RelPermalink }}" title="{{ .Title }}" {{ if or (.Eq $) (.IsAncestor $) }}aria-current="page"{{ end }}>{{ .Section | replaceRE "^[0-9]+[.]" "" }}</a>{{ end }}
   {{ end }}
 </nav>

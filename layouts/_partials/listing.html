@@ -1,24 +1,36 @@
 {{ $root := .FirstSection }}
-{{ $groups := sort $root.Sections "Path" }}
-{{ $pages := .RegularPages.ByWeight }}
-{{ range (sort .Sections "Path") }}{{ range .RegularPagesRecursive.ByWeight }}{{ $pages = $pages | append . }}{{ end }}{{ end }}
+{{ $guides := strings.HasSuffix $root.Section "攻略" }}
+{{ $groups := partial "categories.html" $root }}
+{{ $pages := .RegularPagesRecursive.ByWeight }}
+{{ if .Eq $root }}
+  {{ $pages = .RegularPages.ByWeight }}
+  {{ range $groups }}
+    {{ range .RegularPagesRecursive.ByWeight }}{{ $pages = $pages | append . }}{{ end }}
+  {{ end }}
+{{ end }}
 <div class="titlebar"><h1>{{ $root.Title }}</h1></div>
 {{ .Content }}
 <div class="filterbar">
-  <nav class="filters" aria-label="文集分类">
+  <nav class="filters" aria-label="{{ $root.Title }}分类">
     <a href="{{ $root.RelPermalink }}" {{ if .Eq $root }}aria-current="page"{{ end }}>全部</a>
-    {{ range $groups }}<a href="{{ .RelPermalink }}" {{ if or (.Eq $) (.IsAncestor $) }}aria-current="page"{{ end }}>{{ .Title }}</a>{{ end }}
+    {{ range $groups }}
+      <a href="{{ .RelPermalink }}" {{ if or (.Eq $) (.IsAncestor $) }}aria-current="page"{{ end }}>{{ .Title }}</a>
+    {{ end }}
   </nav>
-  <small id="total">{{ len $pages }} 篇</small>
+  <small id="total">{{ len $pages }} 篇{{ if $guides }}攻略{{ end }}</small>
 </div>
 <section class="tiles">
 {{ range $pages }}
-  <a class="tile" href="{{ .RelPermalink }}">
+  <div class="tile">
     <div class="picture"><img loading="lazy" alt="" src="{{ partial "cover.html" . }}"></div>
-    <div class="caption"><small>{{ .Parent.Title }}{{ with .Weight }}　/　{{ printf "%02d" . }}{{ end }}</small>
-      <strong>{{ .Title }}</strong>
-      {{ with partial "description.html" . }}<p>{{ . }}</p>{{ end }}
+    <div class="caption">
+      <small>{{ .Parent.Title }}{{ with .Params.guideKind }}　/　{{ . }}{{ else }}{{ with .Weight }}　/　{{ printf "%02d" . }}{{ end }}{{ end }}</small>
+      <strong><a href="{{ .RelPermalink }}">{{ .Title }}</a></strong>
+      {{ with .Params.guideIntro | default (partial "description.html" .) }}<p>{{ . }}</p>{{ end }}
+      {{ if $guides }}{{ partial "gaming.html" . }}{{ end }}
     </div>
-  </a>
+  </div>
+{{ else }}
+  <p class="empty-list">{{ if $guides }}暂无攻略{{ else }}暂无文章{{ end }}</p>
 {{ end }}
 </section>

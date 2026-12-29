@@ -286,3 +286,6 @@ article > hr:first-child {display:none}
 
 .layout:has(#outline[hidden]) article {grid-column:2}
 .workbench section + section {border-top:1px solid var(--line);padding-top:32px;margin-top:36px}
+
+.primary span[aria-disabled]{font-size:15px;letter-spacing:.08em;align-self:center;color:var(--sub);opacity:.64;cursor:default}
+@media(max-width:800px){.primary span[aria-disabled]{font-size:14px}}

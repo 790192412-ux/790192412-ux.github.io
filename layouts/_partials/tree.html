@@ -3,7 +3,7 @@
 <aside id="files" hidden aria-label="{{ $label }}" data-key="{{ $section.RelPermalink }}">
   <div class="treehead"><small>{{ $label }}　/　INDEX</small><button class="dismiss" aria-label="收起{{ $label }}">×</button></div>
   <div class="branches">
-  {{ $groups := sort $section.Sections "Path" }}
+  {{ $groups := partial "categories.html" $section }}
   {{ if $section.RegularPages }}{{ $groups = $groups | append $section }}{{ end }}
   {{ range $groups }}
     {{ $pages := .RegularPagesRecursive.ByWeight }}

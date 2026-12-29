@@ -1,6 +1,6 @@
 {{- $index := slice -}}
 {{- range site.Pages -}}
-  {{- if or .IsPage .IsSection -}}
+  {{- if and (or .IsPage .IsSection) (not .Params.reserved) -}}
     {{- $index = $index | append (dict "title" .Title "url" .RelPermalink "body" .Plain "group" .Parent.Title) -}}
   {{- end -}}
 {{- end -}}

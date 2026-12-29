@@ -23,18 +23,21 @@
   const mobile = matchMedia("(max-width:800px)");
   const resource = $("#resource-filter");
   if (resource) {
+    const groups = [...document.querySelectorAll(".collection")];
+    let previous;
     resource.oninput = () => {
       const q = resource.value.trim().toLowerCase();
-      let total=0;
-      document.querySelectorAll(".link-group").forEach((group,i)=>{
-        group.querySelectorAll("a").forEach(a=>{
-          a.hidden = !(group.id+" "+a.textContent+" "+a.href).toLowerCase().includes(q);
-          if (!a.hidden) total++;
+      if (q && !previous) previous = groups.map(group => group.open);
+      groups.forEach((group, i) => {
+        group.querySelectorAll("a").forEach(a => {
+          a.hidden = ![group.dataset.title, a.textContent, a.href].join(" ").toLowerCase().includes(q);
         });
         group.hidden = !group.querySelector("a:not([hidden])");
-        document.querySelectorAll(".local a")[i].hidden = group.hidden;
+        if (q) group.open = !group.hidden;
+        else if (previous) group.open = previous[i];
       });
-      $("#no-links").hidden = total>0;
+      $("#no-links").hidden = groups.some(group => !group.hidden);
+      if (!q) previous = null;
     };
   }
 

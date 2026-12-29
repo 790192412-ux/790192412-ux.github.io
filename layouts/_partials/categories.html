@@ -1,0 +1,14 @@
+{{- /* 有正整数权重的分类在前，同权重及未设置的分类按路径排序。 */ -}}
+{{- $items := slice -}}
+{{- range .Sections -}}
+  {{- $key := printf "1/%s" .Path -}}
+  {{- if gt .Weight 0 -}}
+    {{- $key = printf "0/%020d/%s" .Weight .Path -}}
+  {{- end -}}
+  {{- $items = $items | append (dict "key" $key "page" .) -}}
+{{- end -}}
+{{- $groups := slice -}}
+{{- range sort $items "key" -}}
+  {{- $groups = $groups | append .page -}}
+{{- end -}}
+{{- return $groups -}}

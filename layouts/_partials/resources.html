@@ -1,39 +1,53 @@
-{{ partial "mast.html" (dict "title" .Title "en" "RESOURCES") }}
+<div class="titlebar"><h1>{{ .Title }}</h1>
+  <input type="search" id="resource-filter" placeholder="筛选网站、用途或域名" aria-label="筛选资源">
+</div>
 {{ .Content }}
-<div class="spread">
-  <nav class="local" aria-label="资源分类"><small>分类　/　INDEX</small>
-    {{ range .RegularPages.ByWeight }}
-      {{ range findRESubmatch "(?m)^### +([^\\r\\n]+)" .RawContent }}
-        {{ $name := replaceRE "^[^一-龥a-zA-Z0-9]+" "" (index . 1) }}
-        <a href="#{{ $name }}">{{ $name }}</a>
-      {{ end }}
-    {{ end }}
-  </nav>
-  <div id="resources">
-    <input type="search" id="resource-filter" placeholder="筛选网站、用途或域名" aria-label="筛选资源">
-    <p id="no-links" hidden>未找到相关资源。</p>
-    {{ range .RegularPages.ByWeight }}
-      {{ $group := "" }}{{ $sub := "" }}
-      {{ range split .RawContent "\n" }}
-        {{ $line := strings.TrimSpace . }}
-        {{ if hasPrefix $line "### " }}
-          {{ if $group }}</div></section>{{ end }}
-          {{ $group = replaceRE "^[^一-龥a-zA-Z0-9]+" "" $line }}
-          {{ $sub = $group }}
-          <section class="link-group" id="{{ $group }}"><h2>{{ $group }}</h2><div class="links-grid">
-        {{ else if hasPrefix $line "##### " }}
-          {{ $sub = strings.TrimPrefix "##### " $line }}
-        {{ else if $group }}
-          {{ range findRESubmatch "\\[([^]]+)\\]\\((https?://[^ ]+)\\)" $line }}
-            {{ $url := index . 2 }}
-            <a href="{{ $url }}" target="_blank" rel="noopener">
-              <strong>{{ index . 1 }}</strong><span>{{ $sub }} · {{ (urls.Parse $url).Host }}</span>
-            </a>
-          {{ end }}
+<p id="no-links" role="status" hidden>未找到相关资源。</p>
+{{ $styles := dict
+  "网络工具" (dict "img" "library" "desc" "AI 对话、学习交流、资料文献与网页工具。")
+  "多媒体素材" (dict "img" "wave" "desc" "图片、视频、矢量插画与演示文稿模板。")
+  "游戏MOD" (dict "img" "plates" "desc" "浏览游戏模组与社区作品。") }}
+{{ range .RegularPages.ByWeight }}
+  {{ $groups := slice }}
+  {{ $total := 0 }}
+  {{ range after 1 (split (printf "\n%s" .RawContent) "\n### ") }}
+    {{ $lines := split . "\n" }}
+    {{ $title := replaceRE "^[^一-龥a-zA-Z0-9]+" "" (strings.TrimSpace (index $lines 0)) }}
+    {{ $sub := $title }}
+    {{ $links := slice }}
+    {{ range after 1 $lines }}
+      {{ $line := strings.TrimSpace . }}
+      {{ if hasPrefix $line "##### " }}
+        {{ $sub = strings.TrimPrefix "##### " $line }}
+      {{ else }}
+        {{ range findRESubmatch "\\[([^]]+)\\]\\((https?://[^ ]+)\\)" $line }}
+          {{ $links = $links | append (dict "label" (index . 1) "url" (index . 2) "sub" $sub) }}
         {{ end }}
       {{ end }}
-      {{ if $group }}</div></section>{{ end }}
-      <a class="quiet-link" href="{{ .RelPermalink }}">查看原文和使用说明 →</a>
     {{ end }}
+    {{ $total = add $total (len $links) }}
+    {{ $groups = $groups | append (dict "title" $title "links" $links) }}
+  {{ end }}
+  <div class="filterbar"><span>{{ .Title }}</span><small>{{ len $groups }} 类　/　{{ $total }} 个网站</small></div>
+  <div class="shelves">
+    {{ range $groups }}
+      {{ $style := index $styles .title | default (dict "img" "library") }}
+      <details class="collection" data-title="{{ .title }}" id="{{ .title }}">
+        <summary class="booklink">
+          <div class="picture"><img alt="" src="{{ printf "paper/%s.svg" $style.img | relURL }}"></div>
+          <div class="caption"><small>{{ printf "%02d" (len .links) }} 个网站</small><strong>{{ .title }}</strong>
+            {{ with $style.desc }}<p>{{ . }}</p>{{ end }}
+          </div>{{ partial "card-arrow.html" . }}
+        </summary>
+        <div class="links-grid">
+          {{ range .links }}
+            <a href="{{ .url }}" target="_blank" rel="noopener">
+              <strong>{{ .label }}</strong><span>{{ .sub }} · {{ (urls.Parse .url).Host }}</span>
+            </a>
+          {{ end }}
+        </div>
+      </details>
+    {{ end }}
+    <a class="quiet-link" href="{{ .RelPermalink }}">查看原文和使用说明 →</a>
   </div>
-</div>
+{{ end }}

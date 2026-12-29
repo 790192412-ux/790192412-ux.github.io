@@ -1,4 +1,9 @@
 {{- $cover := .Params.cover -}}
+{{- range .Ancestors -}}
+  {{- if and (not $cover) .IsSection .Params.cover -}}
+    {{- $cover = .Params.cover -}}
+  {{- end -}}
+{{- end -}}
 {{- if not $cover -}}
   {{- $patterns := slice "orbit" "ridge" "wave" "seed" "plates" "dial" "spring" "sound" "wave2" "ridge2" "seed2" "spring2" "orbit2" "sound2" "plates2" "dial2" -}}
   {{- $i := mod (hash.FNV32a .File.Path) (len $patterns) -}}

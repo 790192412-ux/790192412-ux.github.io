@@ -16,7 +16,7 @@
     <div class="deck">{{ . }}</div>
     {{ $html = replaceRE "(?s)^\\s*<blockquote>\\s*<p>[^\\n]*说明</strong>[^<]*(?:<br\\s*/?>[^<]*)*</p>\\s*</blockquote>" "" $html 1 }}
   {{ end }}
-  {{ if or (strings.HasSuffix .Section "文集") .Params.cover }}
+  {{ if or (strings.HasSuffix .Section "文集") (strings.HasSuffix .Section "攻略") (strings.HasSuffix .Section "工坊") .Params.cover }}
   <div class="artcontrol"><button id="arttoggle" aria-controls="heroart" aria-expanded="false">＋ 展开头图</button></div>
   <div id="heroart" class="heroart" hidden><img loading="lazy" src="{{ partial "cover.html" . }}" alt=""></div>
   {{ end }}
