@@ -110,6 +110,18 @@
   });
   if (!font || !$("article")) return;
   const article = $("article");
+  // Only indent prose directly in the article. Keep lists, quotes and standalone links intact.
+  let firstParagraph = true;
+  for (const el of article.children) {
+    if (/^H[1-6]$/.test(el.tagName)) firstParagraph = true;
+    if (el.tagName !== "P" || el.querySelector("img, video, iframe, button")) continue;
+    const text = el.textContent.trim();
+    if (!text || el.querySelector("a,code")?.textContent.trim() === text ||
+        /^(?:[0-9]+[.、]|\/\/|https?:)/.test(text)) continue;
+    el.classList.add("prose");
+    if (firstParagraph) el.classList.add("lead");
+    firstParagraph = false;
+  }
   function resize(value) {
     const offset = Math.max(-2,Math.min(4,value));
     root.style.setProperty("--size",offset);
@@ -195,7 +207,12 @@
       chapters.focus();
     }
   });
-  let current = -1;
+  let current = -1, picked = -1;
+  nav?.addEventListener("chapter-picked", e => {
+    picked=links.indexOf(e.detail);
+    current=-1;
+    sync();
+  });
   mobile.addEventListener("change", () => { menu(false); current=-1; sync(); });
   function sync() {
     const max = Math.max(1,root.scrollHeight-innerHeight);
@@ -203,6 +220,9 @@
     if (!links.length) return;
     let pos = 0;
     while (pos+1<headings.length && headings[pos+1].getBoundingClientRect().top<=(mobile.matches ? 86 : 125)) pos++;
+    if (mobile.matches && scrollY>=max-1 && scrollY>0) {
+      pos=picked>=0 ? picked : headings.length-1;
+    } else picked=-1;
     if (pos===current) return;
     current=pos;
     chapters.querySelector("span").textContent = links[pos].textContent;

@@ -184,3 +184,10 @@ header .wrap{width:min(1240px,92%);margin:auto}
 .reader #outline>small{letter-spacing:.025em}
 #files .treehead small{letter-spacing:.025em}
 @media(min-width:1111px){.reader #files{scrollbar-width:thin}}
+
+/* 中文正文：章节首段顶格，后续段落缩进。 */
+.reader article > p.prose { margin-bottom: .65em; text-indent: 2em }
+@media (max-width:800px) {
+  .reader article > p.prose { text-indent: 1.5em }
+}
+.reader article > p.prose.lead { text-indent: 0 }

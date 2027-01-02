@@ -139,3 +139,14 @@ html:has(#sheet[open]){overflow:hidden}
  #sheet{min-height:min(260px,80dvh)}
  .reader header .tools{margin-left:auto}
 }
+@media(max-width:800px){
+ #sheet #articleIndex summary{display:flex;align-items:center;gap:10px;list-style:none;min-height:46px;line-height:1.5;padding:6px 9px;font-size:15px}
+ #articleIndex summary::-webkit-details-marker{display:none}
+ #articleIndex summary small{margin-left:auto;color:var(--sub);font:12px Georgia}
+ #articleIndex summary::after{content:"";width:7px;height:7px;border:solid var(--sub);border-width:0 1px 1px 0;transform:rotate(-45deg);margin:0 9px}
+ #articleIndex details[open] summary:after{transform:rotate(45deg)}
+ #sheet #articleIndex a{padding:9px 12px;min-height:44px;font-size:14px}
+ #articleIndex a span,#articleIndex a small{color:var(--sub);font:12px system-ui;white-space:nowrap}
+ #articleIndex a b{font-weight:inherit;flex:1}
+ #articleIndex a[aria-disabled]{cursor:default}
+}

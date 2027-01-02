@@ -14,16 +14,16 @@ try {
 } catch {}
 </script>
 
-<link rel="stylesheet" href="{{ "paper/reading.css" | relURL }}">
+<link rel="stylesheet" href="{{ "paper/reading.css" | relURL }}?v={{ substr (sha256 (readFile "static/paper/reading.css")) 0 10 }}">
 {{ if .IsHome }}
 <link rel="stylesheet" href="{{ "paper/landing.css" | relURL }}">
 {{ else }}
 {{ if .IsSection }}<link rel="stylesheet" href="{{ "paper/catalogue.css" | relURL }}">{{ end }}
-<script defer src="{{ "paper/site.js" | relURL }}"></script>
+<script defer src="{{ "paper/site.js" | relURL }}?v={{ substr (sha256 (readFile "static/paper/site.js")) 0 10 }}"></script>
 <script defer src="{{ "paper/reading.js" | relURL }}"></script>
 {{ end }}
-<link rel="stylesheet" href="{{ "paper/mobile.css" | relURL }}">
-{{ if .IsPage }}<script defer src="{{ "paper/mobile.js" | relURL }}"></script>{{ end }}
+<link rel="stylesheet" href="{{ "paper/mobile.css" | relURL }}?v={{ substr (sha256 (readFile "static/paper/mobile.css")) 0 10 }}">
+{{ if .IsPage }}<script defer src="{{ "paper/mobile.js" | relURL }}?v={{ substr (sha256 (readFile "static/paper/mobile.js")) 0 10 }}"></script>{{ end }}
 </head>
 {{ $hasTree := and .IsPage (gt (len .FirstSection.RegularPagesRecursive) 1) }}
 <body{{ if .IsHome }} class="landing"{{ else if .IsPage }} class="reader"{{ else if .IsSection }} class="catalogue"{{ end }}>
